@@ -21,3 +21,4 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('financasApp/' , include('financasApp.urls')), #Inclui todas as urls do app financasApp
 ]
+
