@@ -1,234 +1,91 @@
-from django.shortcuts import render
-
-# Create your views here.
-
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Usuario, Conta, AdminProgramador, Categoria, Lancamento
+from .models import Conta, Categoria, Lancamento
+from .forms import ContaForm, CategoriaForm, LancamentoForm
 
-
-def listar_usuarios(request):
-    usuarios = Usuario.objects.all()
-    contexto = {'usuarios': usuarios}
-    return render(request, 'usuarios/lista.html', contexto)
-
-
-def detalhe_usuario(request, usuario_id):
-    usuario = get_object_or_404(Usuario, pk=usuario_id)
-    return render(request, 'usuarios/detalhe.html', {'usuario': usuario})
-
-
-def adicionar_usuario(request):
-    if request.method == 'POST':
-        nome = request.POST.get('nome')
-        telefone = request.POST.get('telefone')
-        email = request.POST.get('email')
-
-        Usuario.objects.create(nome=nome, telefone=telefone, email=email)
-        return redirect('listar_usuarios')
-
-    return render(request, 'usuarios/form.html')
-
-
-def alterar_usuario(request, usuario_id):
-    usuario = get_object_or_404(Usuario, pk=usuario_id)
-
-    if request.method == 'POST':
-        usuario.nome = request.POST.get('nome')
-        usuario.telefone = request.POST.get('telefone')
-        usuario.email = request.POST.get('email')
-        usuario.save()
-        return redirect('listar_usuarios')
-
-    return render(request, 'usuarios/form.html', {'usuario': usuario})
-
-
-def excluir_usuario(request, usuario_id):
-    usuario = get_object_or_404(Usuario, pk=usuario_id)
-    if request.method == 'POST':
-        usuario.delete()
-        return redirect('listar_usuarios')
-    return render(request, 'usuarios/confirmar_exclusao.html', {'usuario': usuario})
-
+# -------------------- CONTAS --------------------
 def listar_contas(request):
-    contas = Conta.objects.all()
-    contexto = {'contas': contas}
-    return render(request, 'contas/lista.html', contexto)
+    contas_salvas = Conta.objects.all()
+    return render(request, 'core/conta_list.html', {'minhas_contas': contas_salvas})
 
-
-def detalhe_conta(request, conta_id):
-    conta = get_object_or_404(Conta, pk=conta_id)
-    return render(request, 'contas/detalhe.html', {'conta': conta})
-
-
-def adicionar_conta(request):
+def criar_conta(request):
     if request.method == 'POST':
-        nome = request.POST.get('nome')
-        saldo_inicial = request.POST.get('saldo_inicial')
+        form = ContaForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('listar_contas')
+    else:
+        form = ContaForm()
+    return render(request, 'core/conta_form.html', {'form': form})
 
-        Conta.objects.create(nome=nome, saldo_inicial=saldo_inicial)
-        return redirect('listar_contas')
-
-    return render(request, 'contas/form.html')
-
-
-def alterar_conta(request, conta_id):
-    conta = get_object_or_404(Conta, pk=conta_id)
-
+def editar_conta(request, id):
+    conta = get_object_or_404(Conta, id=id)
     if request.method == 'POST':
-        conta.nome = request.POST.get('nome')
-        conta.saldo_inicial = request.POST.get('saldo_inicial')
-        conta.save()
-        return redirect('listar_contas')
+        form = ContaForm(request.POST, instance=conta)
+        if form.is_valid():
+            form.save()
+            return redirect('listar_contas')
+    else:
+        form = ContaForm(instance=conta)
+    return render(request, 'core/conta_form.html', {'form': form})
 
-    return render(request, 'contas/form.html', {'conta': conta})
-
-
-def excluir_conta(request, conta_id):
-    conta = get_object_or_404(Conta, pk=conta_id)
-    if request.method == 'POST':
-        conta.delete()
-        return redirect('listar_contas')
-    return render(request, 'contas/confirmar_exclusao.html', {'conta': conta})
-
-def listar_admins(request):
-    admins = AdminProgramador.objects.all()
-    return render(request, 'admins/lista.html', {'admins': admins})
+def excluir_conta(request, id):
+    conta = get_object_or_404(Conta, id=id)
+    conta.delete()
+    return redirect('listar_contas')
 
 
-def adicionar_admin(request):
-    if request.method == 'POST':
-        usuario = request.POST.get('usuario')
-        senha = request.POST.get('senha')
-        AdminProgramador.objects.create(usuario=usuario, senha=senha)
-        return redirect('listar_admins')
-    return render(request, 'admins/form.html')
-
-
-def alterar_admin(request, admin_id):
-    admin = get_object_or_404(AdminProgramador, pk=admin_id)
-    if request.method == 'POST':
-        admin.usuario = request.POST.get('usuario')
-        admin.senha = request.POST.get('senha')
-        admin.save()
-        return redirect('listar_admins')
-    return render(request, 'admins/form.html', {'admin': admin})
-
-
-def excluir_admin(request, admin_id):
-    admin = get_object_or_404(AdminProgramador, pk=admin_id)
-    if request.method == 'POST':
-        admin.delete()
-        return redirect('listar_admins')
-    return render(request, 'admins/confirmar_exclusao.html', {'admin': admin})
-
+# -------------------- CATEGORIAS --------------------
 def listar_categorias(request):
     categorias = Categoria.objects.all()
-    contexto = {'categorias': categorias}
-    return render(request, 'categorias/lista.html', contexto)
+    return render(request, 'core/categoria_list.html', {'minhas_categorias': categorias})
 
-
-def detalhe_categoria(request, categoria_id):
-    categoria = get_object_or_404(Categoria, pk=categoria_id)
-    return render(request, 'categorias/detalhe.html', {'categoria': categoria})
-
-
-def adicionar_categoria(request):
+def criar_categoria(request):
     if request.method == 'POST':
-        nome = request.POST.get('nome')
-        descricao = request.POST.get('descricao')
+        form = CategoriaForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('listar_categorias')
+    else:
+        form = CategoriaForm()
+    return render(request, 'core/categoria_form.html', {'form': form})
 
-        Categoria.objects.create(nome=nome, descricao=descricao)
-        return redirect('listar_categorias')
-
-    return render(request, 'categorias/form.html')
-
-
-def alterar_categoria(request, categoria_id):
-    categoria = get_object_or_404(Categoria, pk=categoria_id)
-
+def editar_categoria(request, id):
+    categoria = get_object_or_404(Categoria, id=id)
     if request.method == 'POST':
-        categoria.nome = request.POST.get('nome')
-        categoria.descricao = request.POST.get('descricao')
-        categoria.save()
-        return redirect('listar_categorias')
+        form = CategoriaForm(request.POST, instance=categoria)
+        if form.is_valid():
+            form.save()
+            return redirect('listar_categorias')
+    else:
+        form = CategoriaForm(instance=categoria)
+    return render(request, 'core/categoria_form.html', {'form': form})
 
-    return render(request, 'categorias/form.html', {'categoria': categoria})
+def excluir_categoria(request, id):
+    categoria = get_object_or_404(Categoria, id=id)
+    categoria.delete()
+    return redirect('listar_categorias')
 
 
-def excluir_categoria(request, categoria_id):
-    categoria = get_object_or_404(Categoria, pk=categoria_id)
-    if request.method == 'POST':
-        categoria.delete()
-        return redirect('listar_categorias')
-    return render(request, 'categorias/confirmar_exclusao.html', {'categoria': categoria})
-
+# -------------------- LANCAMENTOS --------------------
 def listar_lancamentos(request):
     lancamentos = Lancamento.objects.all()
-    contexto = {'lancamentos': lancamentos}
-    return render(request, 'lancamentos/lista.html', contexto)
+    return render(request, 'core/lancamento_list.html', {'meus_lancamentos': lancamentos})
 
-
-def detalhe_lancamento(request, lancamento_id):
-    lancamento = get_object_or_404(Lancamento, pk=lancamento_id)
-    return render(request, 'lancamentos/detalhe.html', {'lancamento': lancamento})
-
-
-def adicionar_lancamento(request):
-    contas = Conta.objects.all()
-    categorias = Categoria.objects.all()
-
+def criar_lancamento(request):
     if request.method == 'POST':
-        tipo = request.POST.get('tipo')
-        valor = request.POST.get('valor')
-        descricao = request.POST.get('descricao')
-        conta_id = request.POST.get('conta')
-        categoria_id = request.POST.get('categoria')
-        concluido = request.POST.get('concluido') == 'on'
+        form = LancamentoForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('listar_lancamentos')
+    else:
+        form = LancamentoForm()
+    return render(request, 'core/lancamento_form.html', {'form': form})
 
-        conta = get_object_or_404(Conta, pk=conta_id)
-        categoria = get_object_or_404(Categoria, pk=categoria_id) if categoria_id else None
-
-        Lancamento.objects.create(
-            tipo=tipo,
-            valor=valor,
-            descricao=descricao,
-            conta=conta,
-            categoria=categoria,
-            concluido=concluido
-        )
-
-        return redirect('listar_lancamentos')
-
-    contexto = {'contas': contas, 'categorias': categorias}
-    return render(request, 'lancamentos/form.html', contexto)
-
-
-def alterar_lancamento(request, lancamento_id):
-    lancamento = get_object_or_404(Lancamento, pk=lancamento_id)
-    contas = Conta.objects.all()
-    categorias = Categoria.objects.all()
-
+def editar_lancamento(request, id):
+    lancamento = get_object_or_404(Lancamento, id=id)
     if request.method == 'POST':
-        lancamento.tipo = request.POST.get('tipo')
-        lancamento.valor = request.POST.get('valor')
-        lancamento.descricao = request.POST.get('descricao')
-        lancamento.conta_id = request.POST.get('conta')
-        lancamento.categoria_id = request.POST.get('categoria')
-        lancamento.concluido = request.POST.get('concluido') == 'on'
-        lancamento.save()
-        return redirect('listar_lancamentos')
-
-    contexto = {
-        'lancamento': lancamento,
-        'contas': contas,
-        'categorias': categorias
-    }
-    return render(request, 'lancamentos/form.html', contexto)
+        form = LancamentoForm(request.POST, instance=lancamento)
+        if form.is_valid():
+            form.save()
 
 
-def excluir_lancamento(request, lancamento_id):
-    lancamento = get_object_or_404(Lancamento, pk=lancamento_id)
-    if request.method == 'POST':
-        lancamento.delete()
-        return redirect('listar_lancamentos')
-    return render(request, 'lancamentos/confirmar_exclusao.html', {'lancamento': lancamento})

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulário de Lançamento</title>
+</head>
+<body>
+    <h1>{% if form.instance.pk %}Editar Lançamento{% else %}Novo Lançamento{% endif %}</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Salvar</button>
+    </form>
+    <a href="{% url 'listar_lancamentos' %}">Voltar para Lista de Lançamentos</a>
+</body>
+</html>

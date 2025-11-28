@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Lançamentos</title>
+</head>
+<body>
+    <h1>Lançamentos</h1>
+    <a href="{% url 'criar_lancamento' %}">Novo Lançamento</a>
+    <table border="1" cellpadding="5">
+        <tr>
+            <th>Tipo</th>
+            <th>Valor</th>
+            <th>Conta</th>
+            <th>Categoria</th>
+            <th>Ações</th>
+        </tr>
+        {% for lanc in meus_lancamentos %}
+        <tr>
+            <td>{{ lanc.tipo }}</td>
+            <td>R$ {{ lanc.valor }}</td>
+            <td>{{ lanc.conta.nome }}</td>
+            <td>{{ lanc.categoria.nome }}</td>
+            <td>
+                <a href="{% url 'editar_lancamento' lanc.id %}">Editar</a> |
+                <a href="{% url 'excluir_lancamento' lanc.id %}">Excluir</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">Nenhum lançamento cadastrado.</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <a href="{% url 'dashboard' %}">Voltar ao Dashboard</a>
+</body>
+</html>
